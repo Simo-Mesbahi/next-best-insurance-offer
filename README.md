@@ -78,8 +78,8 @@ Observed labels come from simulated exposures, and the simulator links declared 
 | GET | `/evaluation` · `/metrics` | Aggregate benchmark and process-local HTTP counters |
 
 ```sh
-curl -sS http://127.0.0.1:8000/recommend \\
-  -H 'Content-Type: application/json' \\
+curl -sS http://127.0.0.1:8000/recommend \
+  -H 'Content-Type: application/json' \
   -d '{
     "profile": {
       "needs": ["home", "travel", "auto"],
