@@ -47,5 +47,6 @@ jobs:
           docker build -t nbio:ci .
           docker run -d --name nbio-ci -p 127.0.0.1:8090:8000 nbio:ci
           trap 'docker logs nbio-ci; docker rm -f nbio-ci' EXIT
-          curl --retry 10 --retry-connrefused --retry-delay 1 --max-time 3 --fail http://127.0.0.1:8090/health
-          curl --max-time 3 --fail http://127.0.0.1:8090/ >/dev/null
+          curl --retry 15 --retry-all-errors --retry-delay 1 --max-time 3 \
+            --fail --silent --show-error http://127.0.0.1:8090/health
+          curl --max-time 3 --fail --silent --show-error http://127.0.0.1:8090/ >/dev/null
