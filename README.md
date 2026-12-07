@@ -101,6 +101,8 @@ python -m nbio train --report /tmp/nbio-benchmark.json
 diff -u reports/benchmark.json /tmp/nbio-benchmark.json
 ```
 
+GitHub Actions also exercises the desktop and mobile workbench in Chrome and checks the Docker image. The browser check publishes a screenshot as a workflow artifact.
+
 - `src/nbio/domain.py` defines the catalog and eligibility.
 - `src/nbio/synthetic.py` creates the dated benchmark dataset.
 - `src/nbio/ranking.py` and `src/nbio/evaluation.py` fit rankers and evaluate the temporal holdout.

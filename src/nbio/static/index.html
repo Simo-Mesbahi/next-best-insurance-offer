@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A synthetic research workbench for ranking insurance products and plans.">
+  <meta name="theme-color" content="#183128">
+  <title>Next Best Insurance Offer</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/workbench.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#workbench">Skip to workbench</a>
+  <header class="site-header">
+    <div class="shell topbar">
+      <a class="brand" href="/">Next Best<span>Insurance Offer</span></a>
+      <nav aria-label="Primary">
+        <a href="#workbench">Workbench</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="/docs">API</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="scope">Synthetic data</p>
+        <h1 id="page-title">Insurance offer ranking</h1>
+        <p>Compare products and coverage plans using declared needs, budget and eligibility rules.</p>
+      </div>
+      <dl class="headline-stats" aria-label="Benchmark summary">
+        <div><dt>Profiles</dt><dd id="stat-customers">—</dd></div>
+        <div><dt>Plans</dt><dd id="stat-plans">—</dd></div>
+        <div><dt>Test NDCG@3</dt><dd id="stat-ndcg">—</dd></div>
+      </dl>
+    </section>
+    <p id="load-status" class="notice" role="status">Loading the synthetic benchmark…</p>
+    <section id="workbench" class="workbench" aria-label="Recommendation workbench">
+      <form class="panel controls" id="rank-form">
+        <h2>Profile and model</h2>
+        <fieldset class="mode">
+          <legend>Profile type</legend>
+          <label><input type="radio" name="profile-mode" value="sample" checked> Saved</label>
+          <label><input type="radio" name="profile-mode" value="custom"> Custom</label>
+        </fieldset>
+        <div id="sample-controls" class="fields">
+          <label for="profile">Synthetic profile</label>
+          <select id="profile" name="customer" required></select>
+          <div id="profile-summary" class="profile-summary"></div>
+        </div>
+        <div id="custom-controls" class="fields" hidden>
+          <fieldset id="needs">
+            <legend>Declared needs</legend>
+            <div class="checks">
+              <label><input type="checkbox" value="home" checked> Home</label>
+              <label><input type="checkbox" value="auto" checked> Auto</label>
+              <label><input type="checkbox" value="travel" checked> Travel</label>
+              <label><input type="checkbox" value="pet"> Pet</label>
+              <label><input type="checkbox" value="bike"> Bike</label>
+              <label><input type="checkbox" value="devices"> Devices</label>
+            </div>
+          </fieldset>
+          <label for="budget">Monthly budget in euros</label>
+          <input id="budget" type="number" min="1" max="500" step="0.01" value="40" required>
+          <label for="tier">Preferred coverage</label>
+          <select id="tier">
+            <option value="1">Essential</option>
+            <option value="2" selected>Plus</option>
+            <option value="3">Complete</option>
+          </select>
+          <label for="held">Product already held</label>
+          <select id="held">
+            <option value="">None</option>
+            <option value="home">Home</option>
+            <option value="auto">Auto</option>
+            <option value="travel">Travel</option>
+            <option value="pet">Pet</option>
+            <option value="bike">Bike</option>
+            <option value="devices">Devices</option>
+          </select>
+        </div>
+        <div class="fields model-controls">
+          <label for="model">Ranking method</label>
+          <select id="model" name="model">
+            <option value="">Validated default</option>
+            <option value="popularity">Popularity</option>
+            <option value="content">Content-based</option>
+            <option value="als">Collaborative ALS</option>
+            <option value="hybrid">Hybrid</option>
+          </select>
+          <label for="limit">Maximum offers</label>
+          <select id="limit" name="k">
+            <option>1</option><option>2</option><option selected>3</option>
+            <option>4</option><option>5</option><option>6</option>
+          </select>
+        </div>
+        <button id="submit-ranking" type="submit" disabled>Rank offers</button>
+      </form>
+      <section class="panel offers-panel" aria-labelledby="offers-title">
+        <div class="panel-head">
+          <h2 id="offers-title">Recommended plans</h2>
+          <span id="effective-model" class="tag" hidden></span>
+        </div>
+        <p id="results-status" class="muted" role="status">Choose a profile to see eligible plans.</p>
+        <ol id="offers" class="offers" aria-label="Ranked offers"></ol>
+        <details id="inspector" hidden>
+          <summary>Inspect any plan</summary>
+          <form id="explain-form" class="explain-form">
+            <label for="inspect-plan">Plan</label>
+            <select id="inspect-plan"></select>
+            <button type="submit" class="secondary">Explain</button>
+          </form>
+          <div id="explanation" role="status"></div>
+        </details>
+      </section>
+    </section>
+    <section class="panel benchmark" id="benchmark" aria-labelledby="benchmark-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="benchmark-title">Held-out benchmark</h2>
+          <p id="benchmark-meta" class="muted">Synthetic acceptances observed after training and validation.</p>
+        </div>
+        <div class="benchmark-controls">
+          <label for="cohort">Cohort</label>
+          <select id="cohort">
+            <option value="all">All profiles</option>
+            <option value="cold">Cold start</option>
+            <option value="warm">Fitted history</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Model performance on the test window</caption>
+          <thead><tr>
+            <th scope="col">Model</th><th scope="col">NDCG@3</th><th scope="col">Recall@3</th>
+            <th scope="col">Precision@3</th><th scope="col">MAP@3</th>
+            <th scope="col">Plan coverage</th><th scope="col">Rule violations</th>
+          </tr></thead>
+          <tbody id="metrics-table"></tbody>
+        </table>
+      </div>
+      <p class="muted benchmark-note">Scores measure ranking quality on synthetic data. Plan prices are fictional.</p>
+      <a href="/evaluation">Benchmark JSON</a>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Next Best Insurance Offer</span><a href="/docs">API reference</a></footer>
+</body>
+</html>
